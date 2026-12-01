@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d0a">
+<title>LM-CHAT 7.1</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="robot robot-login" id="loginRobot" aria-hidden="true"><span class="robot-antenna"></span><span class="robot-eye left"></span><span class="robot-eye right"></span><span class="robot-mouth"></span></div>
+    <div class="eyebrow">LOCAL AI WORKSPACE · VERSION 7.1</div>
+    <h1>LM<span>·</span>CHAT</h1>
+    <p class="muted">Connect to your model server to begin.</p>
+    <form id="loginForm">
+      <label for="serverAddress">Server address</label>
+      <input id="serverAddress" value="http://127.0.0.1:1234" autocomplete="url" spellcheck="false">
+      <label for="apiKey">API key <span class="muted small">(optional)</span></label>
+      <input id="apiKey" type="password" autocomplete="off" placeholder="Leave blank if not required">
+      <button id="connectButton" class="button primary full" type="submit">Connect <span aria-hidden="true">↗</span></button>
+    </form>
+    <div id="loginStatus" class="login-status" role="status">Waiting for connection</div>
+    <div id="loginActions" class="login-actions" hidden>
+      <button id="retryButton" class="button secondary" type="button">Retry connection</button>
+      <button id="continueButton" class="button quiet" type="button">Continue anyway</button>
+    </div>
+    <div class="login-foot">PRIVATE BY DEFAULT <i></i> LOOPBACK WEB APP</div>
+  </div>
+</main>
+
+<main id="workspace" class="workspace" hidden>
+  <header class="topbar">
+    <button id="mobileSidebarButton" class="icon-button mobile-only" aria-label="Open conversations">☰</button>
+    <a class="brand" href="#" aria-label="LM-CHAT home"><span class="brand-symbol">L</span><span>LM<span class="green">·</span>CHAT</span><span class="version">7.1</span></a>
+    <div class="topbar-center"><span id="connectionPill" class="connection-pill offline"><i></i><span>OFFLINE</span></span><span id="activeProfileLabel" class="profile-label">Local server</span></div>
+    <div class="topbar-actions">
+      <select id="modelSelect" class="model-select" aria-label="Select model"><option value="">Model unavailable</option></select>
+      <button id="reconnectButton" class="icon-button" title="Reconnect" aria-label="Reconnect">⟳</button>
+      <button id="mobileControlsButton" class="icon-button mobile-controls-button" title="Thinking controls" aria-label="Thinking controls">✧</button>
+      <button id="settingsButton" class="icon-button" title="Settings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="leftSidebar" class="sidebar left-sidebar">
+      <button id="newChatButton" class="button new-chat"><span>＋</span> New conversation</button>
+      <div class="sidebar-section-title"><span>YOUR WORKSPACE</span></div>
+      <label class="search-box"><span>⌕</span><input id="conversationSearch" placeholder="Search conversations" aria-label="Search conversations"></label>
+      <div id="conversationList" class="conversation-list"><div class="empty-list">Your conversations will appear here.</div></div>
+      <div class="sidebar-bottom">
+        <button id="promptsButton" class="sidebar-link"><span>▤</span> Prompt library</button>
+        <button id="backupButton" class="sidebar-link"><span>⇩</span> Backup & restore</button>
+        <button id="diagnosticsButton" class="sidebar-link"><span>⌁</span> Diagnostics</button>
+      </div>
+    </aside>
+
+    <section class="chat-column">
+      <div class="chat-toolbar"><div><span class="eyebrow">CONVERSATION</span><span id="chatTitle" class="chat-title">New conversation</span></div><div class="toolbar-right"><button id="exportMarkdownButton" class="text-action" title="Export as Markdown">Export MD</button><button id="exportJsonButton" class="text-action" title="Export conversation JSON">Export JSON</button><button id="clearChatButton" class="text-action" title="Clear conversation">Clear</button></div></div>
+      <section id="welcomePanel" class="welcome-panel">
+        <div class="robot robot-main" id="mainRobot" aria-hidden="true"><span class="robot-antenna"></span><span class="robot-eye left"></span><span class="robot-eye right"></span><span class="robot-mouth"></span></div>
+        <div class="eyebrow">YOUR LOCAL AI COMPANION</div>
+        <h2>What are we<br><span>working on?</span></h2>
+        <p class="muted">Ask a question, explore an idea, or build something.</p>
+        <div class="suggestion-row"><button class="suggestion" data-prompt="Help me understand a difficult topic step by step.">Explain a topic</button><button class="suggestion" data-prompt="Review this code and identify bugs or improvements:\n\n">Review code</button><button class="suggestion" data-prompt="Help me troubleshoot a Linux problem. Ask for the diagnostic details you need.">Troubleshoot Linux</button></div>
+      </section>
+      <section id="transcript" class="transcript" aria-live="polite" hidden></section>
+      <div id="generationPanel" class="generation-panel" hidden>
+        <div class="generation-top"><div class="thinking-indicator"><span class="thinking-dot"></span><span id="generationLabel">NOVA is working</span></div><span id="generationModeLabel" class="generation-mode">AUTO MODE</span></div>
+        <div class="generation-robot-row"><div class="robot robot-small thinking" id="thinkingRobot" aria-hidden="true"><span class="robot-antenna"></span><span class="robot-eye left"></span><span class="robot-eye right"></span><span class="robot-mouth"></span></div><div><strong id="generationStage">Analyzing your request</strong><p id="generationSubstage" class="muted small">The conversation stays hidden until the response is complete.</p></div></div>
+        <button id="stopGenerationButton" class="button stop-button" type="button">Stop generation</button>
+      </div>
+      <form id="composer" class="composer">
+        <textarea id="messageInput" rows="1" placeholder="Message your model…" aria-label="Message your model"></textarea>
+        <div class="composer-controls"><div class="composer-tools"><button id="micButton" type="button" class="tool-button" title="Voice input">◉ <span>Voice input</span></button><button id="thinkingToggle" type="button" class="tool-button active" title="Thinking settings">✧ <span>Thinking: Auto</span></button><button id="voiceToggle" type="button" class="tool-button" title="Robot voice">♬ <span>Robot voice</span></button></div><button id="sendButton" type="submit" class="send-button" aria-label="Send message">↑</button></div>
+        <div class="composer-hint">Enter to send <i>·</i> Shift + Enter for a new line</div>
+      </form>
+      <footer class="chat-footer"><span id="serverFooter">Local server</span><span id="runtimeMetrics">Ready</span></footer>
+    </section>
+
+    <aside id="rightSidebar" class="sidebar right-sidebar">
+      <div class="right-panel-head"><span class="eyebrow">CONTROL CENTER</span><span class="online-status" id="rightStatus">OFFLINE</span></div>
+      <section class="control-section">
+        <div class="section-heading">Thinking mode <span class="spark">✧</span></div>
+        <select id="thinkingMode" class="field-select"><option value="auto">Auto · Adaptive</option><option value="quick">Quick</option><option value="guided">Guided thinking</option><option value="deep">Deep thinking</option><option value="expert">Expert mode</option></select>
+        <p class="field-help">Prompt guidance for ordinary models; native reasoning is model-dependent.</p>
+        <label class="range-label"><span>Thinking intensity</span><output id="intensityValue">Medium</output></label><input id="thinkingIntensity" class="range-input" type="range" min="1" max="3" value="2">
+        <label class="check-row"><input id="selfCheck" type="checkbox" checked><span>Self-check answer</span></label>
+        <label class="check-row"><input id="errorDetection" type="checkbox" checked><span>Detect contradictions</span></label>
+        <label class="check-row"><input id="alternatives" type="checkbox"><span>Consider alternatives</span></label>
+        <label class="check-row"><input id="explainDecisions" type="checkbox" checked><span>Explain decisions</span></label>
+        <label class="check-row"><input id="factSeparation" type="checkbox"><span>Separate facts and assumptions</span></label>
+        <label class="check-row"><input id="ambiguityDetection" type="checkbox" checked><span>Detect ambiguity</span></label>
+        <label class="check-row"><input id="contextAnalysis" type="checkbox" checked><span>Analyze conversation context</span></label>
+        <label class="check-row"><input id="mathVerification" type="checkbox"><span>Verify math when relevant</span></label>
+        <label class="check-row"><input id="codeReview" type="checkbox"><span>Check code when relevant</span></label>
+        <label class="check-row"><input id="uncertaintyDisclosure" type="checkbox" checked><span>Disclose uncertainty</span></label>
+        <label class="check-row"><input id="stepByStep" type="checkbox"><span>Show useful solution steps</span></label>
+        <label class="range-label"><span>Extra verification passes</span><output id="verificationCost">0</output></label>
+        <select id="verificationPasses" class="field-select"><option value="0">Off · prompt self-check only</option><option value="1">One extra model review</option><option value="2">Two extra model reviews</option></select>
+        <label class="range-label"><span>Alternative solutions</span></label>
+        <select id="alternativeCount" class="field-select"><option value="1">One alternative</option><option value="2">Two alternatives</option><option value="3">Three alternatives</option></select>
+        <label class="range-label"><span>Technical vocabulary</span></label>
+        <select id="vocabularyLevel" class="field-select"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option></select>
+        <label class="range-label"><span>Accuracy priority</span></label>
+        <select id="accuracyPriority" class="field-select"><option value="balanced">Balanced</option><option value="strict">High accuracy · more cautious</option></select>
+      </section>
+      <section class="control-section">
+        <div class="section-heading">Thinking profile</div>
+        <select id="thinkingProfile" class="field-select"><option value="general">General assistant</option><option value="programming">Programming assistant</option><option value="linux">Linux troubleshooter</option><option value="math">Mathematics solver</option><option value="research">Research assistant</option><option value="creative">Creative assistant</option></select>
+        <button id="customInstructionsButton" class="subtle-button">Edit custom instructions ↗</button>
+      </section>
+      <section class="control-section stats-section">
+        <div class="section-heading">System monitor</div>
+        <div class="stat-row"><span>RAM used</span><strong id="ramStat">—</strong></div><div class="stat-row"><span>System load</span><strong id="loadStat">—</strong></div><div class="stat-row"><span>Last response</span><strong id="responseTimeStat">—</strong></div>
+      </section>
+      <section class="control-section robot-card">
+        <div class="robot robot-card-icon" id="sideRobot" aria-hidden="true"><span class="robot-antenna"></span><span class="robot-eye left"></span><span class="robot-eye right"></span><span class="robot-mouth"></span></div><div><strong>NOVA</strong><p class="muted small">Your LM-CHAT companion</p></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<aside id="settingsDrawer" class="drawer" hidden>
+  <div class="drawer-header"><div><span class="eyebrow">PREFERENCES</span><h3>Settings</h3></div><button class="icon-button" data-close-drawer>×</button></div>
+  <section class="drawer-section"><h4>Server profile</h4><label>Saved profiles<select id="profileSelect" class="field-select"><option value="">Current profile</option></select></label><label>Profile name<input id="profileName" class="field-input" value="Local server"></label><label>Server address<input id="profileAddress" class="field-input" value="http://127.0.0.1:1234"></label><label>API key<input id="profileApiKey" type="password" class="field-input" placeholder="Optional"></label><label>Temperature<input id="temperatureInput" class="field-input" type="number" min="0" max="2" step="0.1" value="0.7"></label><label>Maximum output tokens<input id="maxTokensInput" class="field-input" type="number" min="0" max="100000" value="0"></label><button id="saveProfileButton" class="button primary full">Save server profile</button></section>
+  <section class="drawer-section"><h4>Response style</h4><label>Response detail<select id="responseDetail" class="field-select"><option value="balanced">Balanced</option><option value="short">Short</option><option value="detailed">Detailed</option></select></label><label>Custom instructions<textarea id="customInstructions" class="field-input" rows="5" placeholder="Additional guidance for your model…"></textarea></label><button id="saveCustomInstructionsButton" class="button secondary full">Save instructions</button></section>
+  <section class="drawer-section"><h4>Robot voice</h4><div id="voiceAvailability" class="field-help">Checking voice engine…</div><label>Voice name<input id="voiceName" class="field-input" value="en"></label><label>Speech speed<input id="voiceSpeed" class="field-input" type="range" min="80" max="300" value="165"></label><label>Pitch<input id="voicePitch" class="field-input" type="range" min="0" max="99" value="48"></label><label>Volume<input id="voiceVolume" class="field-input" type="range" min="0" max="200" value="85"></label><label class="check-row"><input id="autoSpeak" type="checkbox"><span>Speak completed responses automatically</span></label><button id="testVoiceButton" class="button secondary full">Test robot voice</button><button id="stopVoiceButton" class="button quiet full">Stop speaking</button></section>
+  <section class="drawer-section"><h4>Prompt tools</h4><button id="savePromptButton" class="button secondary full">Save current custom instructions to prompt library</button><button id="importBackupButton" class="button quiet full">Import conversation JSON / backup ZIP</button><input id="importFileInput" type="file" accept="application/json,.json,.zip,application/zip" hidden></section>
+</aside>
+
+<aside id="promptDrawer" class="drawer narrow-drawer" hidden><div class="drawer-header"><div><span class="eyebrow">REUSABLE INSTRUCTIONS</span><h3>Prompt library</h3></div><button class="icon-button" data-close-drawer>×</button></div><div id="promptList" class="prompt-list"></div><div class="drawer-section"><label>Prompt name<input id="newPromptName" class="field-input" placeholder="e.g. Firmware code review"></label><label>Instructions<textarea id="newPromptContent" class="field-input" rows="5" placeholder="Write reusable instructions…"></textarea></label><button id="addPromptButton" class="button primary full">Save prompt</button></div></aside>
+
+<aside id="diagnosticsDrawer" class="drawer narrow-drawer" hidden><div class="drawer-header"><div><span class="eyebrow">SYSTEM REPORT</span><h3>Diagnostics</h3></div><button class="icon-button" data-close-drawer>×</button></div><div id="diagnosticsContent" class="diagnostics-content">Loading diagnostics…</div><button id="refreshDiagnosticsButton" class="button secondary full">Refresh diagnostics</button><button id="downloadBackupButton" class="button primary full">Download backup archive</button></aside>
+<div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

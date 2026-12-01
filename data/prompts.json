@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "name": "Explain simply",
+      "content": "Explain the topic clearly for a beginner. Define unfamiliar terms."
+    },
+    {
+      "name": "Review code",
+      "content": "Review this code for correctness, edge cases, readability, and security. Explain issues and propose fixes."
+    },
+    {
+      "name": "Troubleshoot Linux",
+      "content": "Diagnose the Linux issue systematically. Separate confirmed facts from hypotheses and give safe, reversible steps."
+    }
+  ]
+}
